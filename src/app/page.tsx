@@ -19,6 +19,98 @@ type BehaviorId = 'scroll' | 'tabbed'
 const TAB_ORDER = ['remix', 'about', 'projects', 'experience', 'contact'] as const
 type TabId = typeof TAB_ORDER[number]
 
+function ContactForm() {
+  const ACCESS_KEY = 'b22ef9c2-c130-44fc-a1ac-8682c40667d8';
+
+  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const [message, setMessage] = useState<string>('');
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setStatus('sending');
+    setMessage('');
+
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok || !data?.success) {
+        setStatus('error');
+        setMessage(data?.message || 'Something went wrong. Please try again.');
+        return;
+      }
+
+      setStatus('success');
+      setMessage('Thanks! Your message was sent.');
+      form.reset(); // clears inputs
+    } catch {
+      setStatus('error');
+      setMessage('Network error. Please try again.');
+    }
+  };
+
+  return (
+    <form onSubmit={onSubmit} className="max-w-[720px] space-y-3">
+      {/* Web3Forms required */}
+      <input type="hidden" name="access_key" value={ACCESS_KEY} />
+
+      {/* Optional but useful */}
+      <input type="hidden" name="subject" value="New message from dyfla.com" />
+      <input type="hidden" name="from_name" value="dyfla.com contact form" />
+
+      <input
+        className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 focus-ring"
+        placeholder="Name"
+        name="name"
+        required
+        maxLength={80}
+        disabled={status === 'sending'}
+      />
+      <input
+        className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 focus-ring"
+        placeholder="Email"
+        type="email"
+        name="email"
+        required
+        maxLength={120}
+        disabled={status === 'sending'}
+      />
+      <textarea
+        className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 focus-ring"
+        rows={5}
+        placeholder="Message"
+        name="message"
+        required
+        maxLength={2000}
+        disabled={status === 'sending'}
+      />
+
+      <button
+        type="submit"
+        disabled={status === 'sending'}
+        className="rounded-(--radius) bg-(--color-accent) text-black font-semibold px-6 py-3 shadow-(--elev-soft) hover:opacity-90 transition disabled:opacity-60"
+      >
+        {status === 'sending' ? 'Sending…' : 'Send'}
+      </button>
+
+      {/* Status text */}
+      {status !== 'idle' && (
+        <p className="text-sm text-(--color-ink-dim)">
+          {message}
+        </p>
+      )}
+    </form>
+  );
+}
+
+
 export default function Page() {
   const [layout, setLayout] = useState<LayoutId>('centered')
   const [behavior, setBehavior] = useState<BehaviorId>('scroll')
@@ -248,15 +340,9 @@ const about =
           {/* CONTACT (bottom) */}
           <Section id="contact">
             <h2 className="text-4xl md:text-5xl font-bold mb-8">Contact</h2>
-            <form className="max-w-[720px] space-y-3">
-              <input className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 focus-ring" placeholder="Name" />
-              <input className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 focus-ring" placeholder="Email" type="email" />
-              <textarea className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 focus-ring" rows={5} placeholder="Message" />
-              <button className="rounded-(--radius) bg-(--color-accent) text-black font-semibold px-6 py-3 shadow-(--elev-soft) hover:opacity-90 transition">
-                Send
-              </button>
-            </form>
+            <ContactForm />
           </Section>
+
         </>
       ) : (
         // TAB MODE: render ONLY the active section (no hero unless 'remix' is active)
@@ -317,14 +403,7 @@ const about =
           {activeId === 'contact' && (
             <div id="contact" className="max-w-[1000px] mx-auto mt-24 md:mt-32">
               <h2 className="text-4xl md:text-5xl font-bold mb-8">Contact</h2>
-              <form className="max-w-[720px] space-y-3">
-                <input className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 focus-ring" placeholder="Name" />
-                <input className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 focus-ring" placeholder="Email" type="email" />
-                <textarea className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 focus-ring" rows={5} placeholder="Message" />
-                <button className="rounded-(--radius) bg-(--color-accent) text-black font-semibold px-6 py-3 shadow-(--elev-soft) hover:opacity-90 transition">
-                  Send
-                </button>
-              </form>
+              <ContactForm />
             </div>
           )}
 

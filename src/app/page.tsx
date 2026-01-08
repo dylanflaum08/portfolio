@@ -207,9 +207,10 @@ export default function Page() {
   // Content
 const about =
   "Hi my name is Dylan Flaum. I graduated from the University of Florida with a major in Computer Science, a minor in Sales Engineering, and UF's Artificial Intelligence Certification." +
-  "I currently work as a Full Stack Developer at a startup called Spark Rewards, where my day-to-day can vary from translating Figma designs into responsive front-end pages, to configuring APIs on the backend, to managing our AWS infrastructure.\n\n" +
-  "I’m passionate about exploring emerging technologies, especially in artificial intelligence and automation, and I really enjoy applying those tools to build efficient, user-focused systems." +
-  "I’m excited to bring that same curiosity and problem-solving mindset to a larger engineering team where I can continue to grow and make an impact.";
+  " I currently work as a software engineer at Mind2Motion, helping companies automate workflows and implement new AI solutions." +
+   " I’m passionate about exploring emerging technologies, especially in artificial intelligence and automation, and I really enjoy applying those tools to build efficient, user-focused systems."
+   
+   
 
 
   const projects = useMemo(
@@ -245,6 +246,14 @@ const about =
 
   const experience = useMemo(
     () => [
+      {
+        org: 'Mind2Motion',
+        role: 'Software Engineer',
+        when: '1/2026 – Present',
+        bullets: [
+          'Just joined so this part coming soon :)',
+        ],
+      },
       {
         org: 'SparkRewards',
         role: 'Full-Stack Software Engineer',
